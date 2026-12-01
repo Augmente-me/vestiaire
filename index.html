@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Vestiaire</title>
+<meta name="description" content="Bilan quotidien Région Centre — Pôle Premium">
+<meta name="theme-color" content="#172e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vestiaire">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--night:#172e3b;--sand:#f6f2e9;--gold:#e0b14a;--ink:#172e3b;--muted:#5d6b73}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top)}
+#frame{position:fixed;top:env(safe-area-inset-top);left:0;right:0;bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:var(--sand)}
+#welcome{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:32px 24px calc(32px + env(safe-area-inset-bottom));color:#fff;max-width:520px;margin:0 auto}
+.mark{width:64px;height:64px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff26;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 30px/1 Georgia,serif}
+.mark span{color:var(--gold)}
+h1{margin:0;font-size:34px;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:#ffffffb3;font-size:16px}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;color:#ffffffe6}
+ol li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--night);font-weight:700;display:grid;place-items:center;font-size:14px}
+button.big{appearance:none;border:0;border-radius:16px;background:var(--gold);color:var(--night);font:700 18px/1 inherit;font-family:inherit;padding:18px;width:100%;cursor:pointer}
+button.big:active{transform:scale(.98)}
+#wstate{min-height:1.4em;margin:0;font-size:14px;line-height:1.4;color:#ffffffcc}
+#wstate.err{color:#ffb59c}
+.foot{font-size:12px;color:#ffffff80;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="welcome" hidden>
+  <div>
+    <div class="mark" aria-hidden="true">C<span>·</span></div>
+  </div>
+  <div>
+    <h1>Le Vestiaire</h1>
+    <p class="sub">Bilan du jour · Région Centre · Pôle Premium</p>
+  </div>
+  <ol>
+    <li>Dans Outlook, ouvrez le mail des chiffres et enregistrez les deux PDF dans Fichiers.</li>
+    <li>Touchez « Charger les PDF du jour » et sélectionnez les deux fichiers.</li>
+    <li>Le bilan s'affiche et reste dans l'application jusqu'au prochain chargement.</li>
+  </ol>
+  <div>
+    <button class="big" id="wload" type="button">Charger les PDF du jour</button>
+    <input type="file" id="wfile" accept=".pdf,application/pdf" multiple hidden>
+  </div>
+  <p id="wstate" role="status"></p>
+  <p class="foot">Les chiffres restent sur cet appareil : rien n'est envoyé sur internet.</p>
+</main>
+<iframe id="frame" title="Le Vestiaire" allow="clipboard-write" hidden></iframe>
+<script>
+(()=>{
+const JOURS=['DIMANCHE','LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'];
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const AB=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const p2=n=>String(n).padStart(2,'0');
+const $=id=>document.getElementById(id);
+function labels(m){const [y,mo,d]=m.iso.split('-').map(Number),dt=new Date(Date.UTC(y,mo-1,d)),dd=d===1?'1er':String(d);
+ return ['<p class="kicker">'+JOURS[dt.getUTCDay()]+' '+dd+' '+MOIS[mo-1].toUpperCase()+' '+y+'</p>',
+  "'Le brief du "+dd+' '+MOIS[mo-1]+"'",
+  'Région Centre · '+dd+' '+AB[mo-1]+' '+y,
+  "refDate='"+dd+' '+MOIS[mo-1]+' '+y+"'",
+  'journée du '+p2(d)+'/'+p2(mo)+'/'+y+' comparée au '+m.cmp,
+  "'Centre-"+p2(d)+'-'+p2(mo)+".png'",
+  '<small>'+dd+' '+MOIS[mo-1]+' '+y+'</small>']}
+const SRC='<script type="application/json" id="source">',END='<\/script>';
+function rewrite(tpl,data,m){
+ const i=tpl.indexOf(SRC),j=tpl.indexOf(END,i),old=JSON.parse(tpl.slice(i+SRC.length,j)).meta,neu=labels(m);
+ let html=tpl;labels(old).forEach((o,k)=>{if(!html.includes(o))throw new Error('modèle de page incomplet');html=html.split(o).join(neu[k])});
+ const a=html.indexOf(SRC),b=html.indexOf(END,a);
+ return html.slice(0,a+SRC.length)+JSON.stringify(Object.assign({},data,{meta:m})).replace(/</g,'\\u003c')+html.slice(b)}
+/* stockage local (IndexedDB) */
+const db=new Promise((ok,ko)=>{const r=indexedDB.open('vestiaire',1);r.onupgradeneeded=()=>r.result.createObjectStore('pages');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const get=k=>db.then(d=>new Promise(ok=>{const q=d.transaction('pages').objectStore('pages').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}));
+const put=(k,v)=>db.then(d=>new Promise((ok,ko)=>{const t=d.transaction('pages','readwrite');t.objectStore('pages').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)}));
+let tpl=null;
+const template=async()=>tpl||(tpl=await (await fetch('vestiaire.html',{cache:'no-cache'}).catch(()=>fetch('vestiaire.html'))).text());
+const script=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('fichier '+src+' introuvable'));document.head.appendChild(s)});
+async function ensurePdf(){if(!window.pdfjsLib){await script('pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js'}if(!window.PanelParse)await script('panel_parse.js')}
+function show(html){$('frame').srcdoc=html;$('frame').hidden=false;$('welcome').hidden=true}
+window.VestHost={justLoaded:false,async load(list){
+ const files=[...list].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+ if(files.length!==2)throw new Error('choisissez les deux PDF du jour ensemble (PANEL Réseau et PANEL Centre Bis)');
+ await ensurePdf();
+ const L=[];for(const f of files)L.push(await PanelParse.linesFromPdf(pdfjsLib,new Uint8Array(await f.arrayBuffer())));
+ const o=PanelParse.build(L[0],L[1]);
+ const c=o.cmp.split('/'),m={iso:o.date.toISOString().slice(0,10),cmp:c.length===3?c[0]+'/'+c[1]+'/20'+c[2]:o.cmp};
+ const html=rewrite(await template(),o.data,m);
+ await put('last',{iso:m.iso,html,saved:Date.now()});
+ this.justLoaded=true;show(html)}};
+function wsay(t,err){$('wstate').textContent=t;$('wstate').className=err?'err':''}
+$('wload').onclick=()=>$('wfile').click();
+$('wfile').onchange=async()=>{const f=$('wfile').files;wsay('Lecture des deux PDF…');try{await VestHost.load(f)}catch(e){console.error(e);wsay('Chargement impossible : '+e.message.replace(/\.$/,'')+'.',true)}$('wfile').value=''};
+get('last').then(r=>r?show(r.html):($('welcome').hidden=false)).catch(()=>{$('welcome').hidden=false});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
