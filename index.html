@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Le Vestiaire</title>
 <meta name="description" content="Bilan quotidien Région Centre — Pôle Premium">
-<meta name="theme-color" content="#172e3b">
+<meta name="theme-color" content="#16191d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vestiaire">
@@ -14,20 +14,20 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--night:#172e3b;--sand:#f6f2e9;--gold:#e0b14a;--ink:#172e3b;--muted:#5d6b73}
+:root{--night:#16191d;--sand:#f3f0ea;--gold:#bfa26a;--ink:#16191d;--muted:#5d6b73}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--night);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 body{padding-top:env(safe-area-inset-top)}
 #frame{position:fixed;top:env(safe-area-inset-top);left:0;right:0;bottom:0;width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:var(--sand)}
 #welcome{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:32px 24px calc(32px + env(safe-area-inset-bottom));color:#fff;max-width:520px;margin:0 auto}
-.mark{width:64px;height:64px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff26;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 30px/1 Georgia,serif}
+.mark{width:64px;height:64px;border-radius:16px;background:#ffffff0d;border:1px solid #bfa26a66;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:400 32px/1 "Didot","Bodoni 72",Georgia,serif}
 .mark span{color:var(--gold)}
-h1{margin:0;font-size:34px;letter-spacing:-.02em}
+h1{margin:0;font:400 40px/1.05 "Didot","Bodoni 72","Bodoni MT",Georgia,serif;letter-spacing:0}
 .sub{margin:6px 0 0;color:#ffffffb3;font-size:16px}
 ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
 ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;color:#ffffffe6}
 ol li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--night);font-weight:700;display:grid;place-items:center;font-size:14px}
-button.big{appearance:none;border:0;border-radius:16px;background:var(--gold);color:var(--night);font:700 18px/1 inherit;font-family:inherit;padding:18px;width:100%;cursor:pointer}
+button.big{appearance:none;border:0;border-radius:16px;letter-spacing:.04em;background:var(--gold);color:var(--night);font:700 18px/1 inherit;font-family:inherit;padding:18px;width:100%;cursor:pointer}
 button.big:active{transform:scale(.98)}
 #wstate{min-height:1.4em;margin:0;font-size:14px;line-height:1.4;color:#ffffffcc}
 #wstate.err{color:#ffb59c}
